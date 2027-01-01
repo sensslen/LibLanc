@@ -1,0 +1,22 @@
+name: Workflow Keepalive
+
+on:
+  schedule:
+    # GitHub disables scheduled workflows after 60 days without repo activity,
+    # so re-enable them monthly to reset the timer
+    - cron: '0 3 1 * *'
+  workflow_dispatch:
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Re-enable scheduled workflows
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh workflow enable keepalive.yml
+          gh workflow enable update-license-year.yml
